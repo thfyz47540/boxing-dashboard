@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>智能拳击沙袋输出显示</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <h1>智能拳击沙袋输出显示</h1>
+          <p>力传感器阵列 · IMU拳种识别 · 击打质量评估</p>
+        </div>
+      </div>
+      <div class="connection" id="connectionStatus">未连接</div>
+    </header>
+
+    <main class="page">
+      <section class="metrics" aria-label="实时数据">
+        <article class="metric">
+          <span>总力</span>
+          <strong id="totalForce">0.0</strong>
+          <em>kgf</em>
+        </article>
+        <article class="metric">
+          <span>坐标 X</span>
+          <strong id="coordX">0.00</strong>
+          <em>右为正</em>
+        </article>
+        <article class="metric">
+          <span>坐标 Y</span>
+          <strong id="coordY">0.00</strong>
+          <em>上为正</em>
+        </article>
+        <article class="metric">
+          <span>偏心距</span>
+          <strong id="eccentricity">0.00</strong>
+          <em>越小越准</em>
+        </article>
+        <article class="metric">
+          <span>拳种</span>
+          <strong id="punchType">--</strong>
+          <em>IMU</em>
+        </article>
+        <article class="metric">
+          <span>质量</span>
+          <strong id="quality">--</strong>
+          <em>AI评估</em>
+        </article>
+      </section>
+
+      <section class="workspace">
+        <section class="panel heat-panel" aria-label="打击热力图">
+          <div class="panel-title">
+            <h2>打击点热力图</h2>
+            <span id="hitCount">0 hits</span>
+          </div>
+          <canvas id="heatmapCanvas" aria-label="沙袋表面二维坐标热力图"></canvas>
+          <div class="legend" aria-hidden="true">
+            <span class="legend-low"></span>
+            <b>低频</b>
+            <span class="legend-gradient"></span>
+            <b>高频</b>
+          </div>
+        </section>
+
+        <aside class="side">
+          <section class="panel controls" aria-label="数据连接">
+            <div class="panel-title">
+              <h2>输入</h2>
+              <span id="sampleRate">0 Hz</span>
+            </div>
+            <div class="button-row">
+              <button id="connectCloud" type="button" title="连接公网服务器实时数据">连接云端</button>
+              <button id="connectSerial" type="button" title="通过USB串口读取ESP32输出">连接串口</button>
+              <button id="toggleSim" type="button" title="生成模拟击打数据">开始模拟</button>
+              <button id="clearData" type="button" title="清空热力图和日志">清空</button>
+            </div>
+            <div class="status-line" id="statusLine">等待数据输入</div>
+          </section>
+
+          <section class="panel force-panel" aria-label="四点力传感器">
+            <div class="panel-title">
+              <h2>四点力值</h2>
+              <span>ADS1234 CH1-CH4</span>
+            </div>
+            <div class="force-list">
+              <div class="force-row" data-force="0">
+                <label>F1 左下</label>
+                <div class="bar"><span id="barF1"></span></div>
+                <output id="forceF1">0.0</output>
+              </div>
+              <div class="force-row" data-force="1">
+                <label>F2 右下</label>
+                <div class="bar"><span id="barF2"></span></div>
+                <output id="forceF2">0.0</output>
+              </div>
+              <div class="force-row" data-force="2">
+                <label>F3 左上</label>
+                <div class="bar"><span id="barF3"></span></div>
+                <output id="forceF3">0.0</output>
+              </div>
+              <div class="force-row" data-force="3">
+                <label>F4 右上</label>
+                <div class="bar"><span id="barF4"></span></div>
+                <output id="forceF4">0.0</output>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel trend-panel" aria-label="力量趋势">
+            <div class="panel-title">
+              <h2>力量趋势</h2>
+              <span id="peakForce">峰值 0.0 kgf</span>
+            </div>
+            <canvas id="trendCanvas" aria-label="最近击打总力趋势"></canvas>
+          </section>
+        </aside>
+      </section>
+
+      <section class="bottom">
+        <section class="panel manual-panel" aria-label="文本输入">
+          <div class="panel-title">
+            <h2>文本输入</h2>
+            <span>每行一条</span>
+          </div>
+          <textarea id="manualInput" spellcheck="false">F1:42,F2:61,F3:39,F4:88,TYPE:hook,QUALITY:good</textarea>
+          <div class="button-row">
+            <button id="parseManual" type="button">导入文本</button>
+            <button id="loadSample" type="button">填入样例</button>
+          </div>
+        </section>
+
+        <section class="panel log-panel" aria-label="击打日志">
+          <div class="panel-title">
+            <h2>最近记录</h2>
+            <span id="lastTime">--</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>时间</th>
+                  <th>总力</th>
+                  <th>X</th>
+                  <th>Y</th>
+                  <th>拳种</th>
+                  <th>质量</th>
+                </tr>
+              </thead>
+              <tbody id="logBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
