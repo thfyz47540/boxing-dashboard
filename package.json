@@ -1,0 +1,13 @@
+{
+  "name": "boxing-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Realtime dashboard for the smart boxing bag project.",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check dashboard/app.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
